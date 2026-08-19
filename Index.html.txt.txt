@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chia Sẻ Ảnh — An Toàn & Hợp Pháp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        :root {
+            --primary: #2563eb;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #334155;
+            --bg-admin: #1a1a2e;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        body.admin-mode { background: var(--bg-admin); }
+        header {
+            padding: 1.2rem 1rem;
+            background: rgba(15, 23, 42, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--bg-light);
+        }
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(90deg, #f97316, #ec4899, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+        .search-bar {
+            display: flex;
+            max-width: 650px;
+            margin: 0 auto 1.2rem;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border: none;
+            font-size: 1rem;
+            background: var(--bg-card);
+            color: var(--text);
+            outline: none;
+        }
+        .search-bar input::placeholder { color: var(--muted); }
+        .search-bar button {
+            padding: 0 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+        .search-bar button:hover { background: #1d4ed8; }
+        .auth-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1rem;
+        }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.9rem; }
+        .btn-outline {
+            background: transparent;
+            color: #22d3ee;
+            border: 2px solid #22d3ee;
+        }
+        .btn-outline:hover {
+            background: #22d3ee;
+            color: #000;
+            transform: translateY(-2px);
+        }
+        .btn-solid {
+            background: linear-gradient(90deg, #facc15, #f59e0b);
+            color: #000;
+        }
+        .btn-solid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+        .btn-admin {
+            background: linear-gradient(90deg, #dc2626, #7c3aed);
+            color: white;
+            border: none;
+        }
+        .btn-upload {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto 1.5rem;
+            padding: 1rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-upload:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+        }
+        .alert-box {
+            max-width: 850px;
+            margin: 0 auto 1.5rem;
+            padding: 1.2rem;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 10px;
+            color: #fef3c7;
+            text-align: center;
+            line-height: 1.7;
+        }
+        .alert-box strong { color: #fbbf24; }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1rem 4rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--bg-light);
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            border-color: var(--primary);
+        }
+        .card-img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--muted);
+        }
+        .card-body { padding: 1.1rem; }
+        .card-user {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-user::before { content: "👤"; font-size: 1rem; }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        .card-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--bg-light);
+            flex-wrap: wrap;
+        }
+        .card-actions button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .card-actions button:hover { color: var(--text); }
+        .btn-report { color: var(--danger); }
+
+        /* === ADMIN PANEL === */
+        .admin-panel {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .admin-panel.active { display: block; }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--bg-light);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .admin-header h2 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 0.7rem 1.2rem;
+            background: var(--bg-card);
+            border: none;
+            color: var(--muted);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .admin-tab:hover, .admin-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+        .stat-card h3 { font-size: 2rem; margin-bottom: 0.3rem; }
+        .stat-card p { color: var(--muted); font-size: 0.95rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        th, td {
+            padding: 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--bg-light);
+            font-size: 0.95rem;
+        }
+        th { background: var(--bg-light); font-weight: 600; color: white; }
+        tr:hover { background: rgba(255,255,255,0.03); }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
+        .badge-approved { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+        .badge-banned { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .badge-admin { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+        .hidden { display: none !important; }
+
+        /* === MODAL & TOAST === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid var(--bg-light);
+        }
+        .modal-box.lg { max-width: 700px; }
+        .modal-box h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .modal-box input,
+        .modal-box textarea,
+        .modal-box select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            background: var(--bg-light);
+            color: var(--text);
+            outline: none;
+        }
+        .modal-box input::placeholder,
+        .modal-box textarea::placeholder { color: var(--muted); }
+        .modal-box textarea { resize: vertical; min-height: 100px; }
+        .modal-box .btn { width: 100%; margin-top: 0.3rem; }
+        .btn-close {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.7rem;
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .btn-close:hover { color: white; }
+        .file-input-wrap {
+            border: 2px dashed var(--bg-light);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .file-input-wrap:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        .file-input-wrap input { display: none; }
+        .file-label {
+            color: var(--muted);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .file-label span { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s;
+            border-left: 4px solid;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        .toast.warning { border-color: var(--warning); }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .logo { font-size: 2rem; }
+            .btn { padding: 0.7rem 1.2rem; font-size: 0.95rem; }
+            .grid { grid-template-columns: 1fr; }
+            table { font-size: 0.85rem; }
+            th, td { padding: 0.6rem 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- === HEADER === -->
+<header>
+    <h1 class="logo">Chia Sẻ Ảnh</h1>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Tìm kiếm ảnh, video, nội dung...">
+        <button onclick="searchContent()">🔍</button>
+    </div>
+
+    <div class="auth-row" id="authRow">
+        <button class="btn btn-outline" onclick="openModal('register')">➕ Đăng Ký</button>
+        <button class="btn btn-solid" onclick="openModal('login')">➤ Đăng nhập</button>
+        <button class="btn btn-admin btn-sm hidden" id="adminBtn" onclick="toggleAdminPanel()">⚙️ Quản Trị</button>
+    </div>
+
+    <button class="btn-upload" id="uploadBtn" onclick="openModal('upload')">⬆️ Tải Ảnh / Video Lên</button>
+
+    <div class="alert-box">
+        ⚠️ <strong>Nền tảng chia sẻ nội dung lành mạnh, hợp pháp.</strong><br>
+        Cấm nội dung khiêu dâm, bạo lực, vi phạm bản quyền, thông tin cá nhân người khác, và mọi nội dung vi phạm pháp luật Việt Nam.<br>
+        Vi phạm sẽ bị khóa tài khoản và báo cơ quan chức năng.<br>
+        📧 Báo vi phạm: <strong>support@chiaanh.vn</strong>
+    </div>
+</header>
+
+<!-- === MAIN CONTENT === -->
+<main class="container" id="mainContent">
+    <div class="grid" id="contentGrid">
+        <!-- Nội dung mẫu -->
+    </div>
+</main>
+
+<!-- === ADMIN PANEL === -->
+<div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+        <h2>⚙️ BẢNG ĐIỀU KHIỂN QUẢN TRỊ</h2>
+        <button class="btn btn-sm btn-outline" onclick="toggleAdminPanel()">✕ Đóng</button>
+    </div>
+
+    <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="dashboard">📊 Tổng quan</button>
+        <button class="admin-tab" data-tab="contents">📝 Nội dung</button>
+        <button class="admin-tab" data-tab="users">👥 Người dùng</button>
+        <button class="admin-tab" data-tab="reports">🚨 Báo cáo</button>
+        <button class="admin-tab" data-tab="settings">🔧 Cài đặt</button>
+    </div>
+
+    <!-- Tab: Dashboard -->
+    <div class="admin-section active" id="tab-dashboard">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="statUsers">0</h3>
+                <p>👤 Tổng người dùng</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="statContents">0</h3>
+                <p>📝 Tổng bài đăng</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="statPending">0</h3>
+                <p>⏳ Chờ duyệt</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="statReports">0</h3>
+                <p>🚨 Báo cáo mới</p>
+            </div>
+        </div>
+        <h3 style="margin:2rem 0 1rem;">📌 Hoạt động gần đây</h3>
+        <table id="recentTable">
+            <thead><tr><th>Thời gian</th><th>Hành động</th><th>Người thực hiện</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Tab: Contents -->
+    <div class="admin-section" id="tab-contents">
+        <h3 style="margin-bottom:1rem;">📝 Quản lý Nội dung</h3>
+        <table id="adminContentsTable">
+            <thead>
+                <tr><th>ID</th><th>Tiêu đề</th><th>Người đăng</th><th>Trạng thái</th><th>Hành động</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Tab: Users -->
+    <div class="admin-section" id="tab-users">
+        <h3 style="margin-bottom:1rem;">👥 Quản lý Người dùng</h3>
+        <table id="adminUsersTable">
+            <thead>
+                <tr><th>Tên tài khoản</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Hành động</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Tab: Reports -->
+    <div class="admin-section" id="tab-reports">
+        <h3 style="margin-bottom:1rem;">🚨 Báo cáo vi phạm</h3>
+        <table id="adminReportsTable">
+            <thead>
+                <tr><th>Người báo cáo</th><th>Lý do</th><th>Ghi chú</th><th>Trạng thái</th><th>Hành động</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Tab: Settings -->
+    <div class="admin-section" id="tab-settings">
+        <h3 style="margin-bottom:1rem;">🔧 Cài đặt Hệ thống</h3>
+        <div class="modal-box" style="max-width:100%; margin:0; box-shadow:none; border:none; background:transparent; padding:0;">
+            <input type="text" id="siteName" placeholder="Tên trang web">
+            <textarea id="siteRules" placeholder="Nội dung quy tắc cộng đồng..."></textarea>
+            <button class="btn btn-solid" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+        </div>
+    </div>
+</div>
+
+<!-- === MODALS === -->
+<div class="modal-overlay" id="modal-register">
+    <div class="modal-box">
+        <h2>📝 Đăng Ký Tài Khoản</h2>
+        <input type="text" id="reg-user" placeholder="Tên tài khoản">
+        <input type="email" id="reg-email" placeholder="Email">
+        <input type="password" id="reg-pass" placeholder="Mật khẩu">
+        <input type="password" id="reg-pass2" placeholder="Nhập lại mật khẩu">
+        <button class="btn btn-solid" onclick="handleRegister()">Đăng Ký</button>
+        <button class="btn-close" onclick="closeModal('register')">← Đóng</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-login">
+    <div class="modal-box">
+        <h2>🔐 Đăng Nhập</h2>
+        <input type="text" id="log-account" placeholder="Tên tài khoản / Email">
+        <input type="password" id="log-pass" placeholder="Mật khẩu">
+        <button class="btn btn-solid" onclick="handleLogin()">Đăng Nhập</button>
+        <button class="btn-close" onclick="closeModal('login')">← Đóng</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-upload">
+    <div class="modal-box">
+        <h2>⬆️ Tải Ảnh / Video Lên</h2>
+        <div class="file-input-wrap" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" accept="image/*,video/*">
+            <label class="file-label"><span>📁</span> Nhấn chọn ảnh hoặc video</label>
+        </div>
+        <input type="text" id="upload-title" placeholder="Tiêu đề / Mô tả nội dung">
+        <select id="upload-category">
+            <option value="">-- Chọn danh mục --</option>
+            <option value="nature">🌿 Thiên nhiên</option>
+            <option value="travel">✈️ Du lịch</option>
+            <option value="food">🍜 Ẩm thực</option>
+            <option value="art">🎨 Nghệ thuật</option>
+            <option value="other">📦 Khác</option>
+        </select>
+        <button class="btn btn-upload" onclick="handleUpload()">Tải Lên & Kiểm Duyệt</button>
+        <button class="btn-close" onclick="closeModal('upload')">← Đóng</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-report">
+    <div class="modal-box">
+        <h2>🚨 Báo Cáo Vi Phạm</h2>
+        <select id="report-reason">
+            <option value="">-- Chọn lý do --</option>
+            <option value="1">Nội dung khiêu dâm, tình dục</option>
+            <option value="2">Bạo lực, máu me, hành hạ động vật</option>
+            <option value="3">Vi phạm bản quyền</option>
+            <option value="4">Thông tin cá nhân, riêng tư</option>
+            <option value="5">Lừa đảo, quảng cáo trái phép</option>
+            <option value="6">Khác</option>
+        </select>
+        <textarea id="report-note" placeholder="Mô tả thêm chi tiết..."></textarea>
+        <button class="btn btn-solid" style="background: linear-gradient(90deg, #ef4444, #dc2626);" onclick="handleReport()">Gửi Báo Cáo</button>
+        <button class="btn-close" onclick="closeModal('report')">← Đóng</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// === TRẠNG THÁI & DỮ LIỆU ===
+const state = {
+    currentUser: null,
+    isAdmin: false,
+    showAdmin: false,
+    // Tài khoản mặc định: admin / admin123
+    users: [
+        { username: 'admin', email: 'admin@chiaanh.vn', password: 'admin123', role: 'super_admin', status: 'active' }
+    ],
+    contents: [
+        { id:1, user:'nguoidung_dep', title:'Phong cảnh đẹp tại Đà Nẵng', emoji:'🌄', likes:128, comments:24, status:'approved' },
+        { id:2, user:'anh_nghiep', title:'Đỉnh Fansipan mờ sương', emoji:'🏞️', likes:256, comments:42, status:'approved' },
+        { id:3, user:'yeu_bien', title:'Biển Nha Trang nắng vàng', emoji:'🌊', likes:189, comments:31, status:'approved' }
+    ],
+    reports: [],
+    activities: []
+};
+
+// === KHOẢNG ĐÓNG/MỞ MODAL ===
+function openModal(name) {
+    document.getElementById(`modal-${name}`).classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeModal(name) {
+    document.getElementById(`modal-${name}`).classList.remove('active');
+    document.body.style.overflow = '';
+}
+document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', e => {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+});
+
+// === THÔNG BÁO ===
+function showToast(message, type='success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// === ĐĂNG KÝ ===
+function handleRegister() {
+    const user = document.getElementById('reg-user').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+    const pass2 = document.getElementById('reg-pass2').value;
+
+    if (!user || !email || !pass) return showToast('Vui lòng điền đầy đủ thông tin!', 'warning');
+    if (pass !== pass2) return showToast('Mật khẩu không khớp!', 'error');
+    if (pass.length < 6) return showToast('Mật khẩu ít nhất 6 ký tự!', 'warning');
+    if (state.users.find(u => u.username === user)) return showToast('Tên tài khoản đã tồn tại!', 'error');
+
+    state.users.push({
+        username: user, email, password: pass,
+        role: 'user', status: 'active'
+    });
+    addActivity('Đăng ký tài khoản mới', user);
+    showToast('✅ Đăng ký thành công! Vui lòng đăng nhập.');
+    closeModal('register');
+    ['reg-user','reg-email','reg-pass','reg-pass2'].forEach(id=>document.getElementById(id).value='');
+}
+
+// === ĐĂNG NHẬP ===
+function handleLogin() {
+    const account = document.getElementById('log-account').value.trim();
+    const pass = document.getElementById('log-pass').value;
+
+    if (!account || !pass) return showToast('Vui lòng nhập thông tin!', 'warning');
+
+    const user = state.users.find(u =>
+        (u.username === account || u.email === account) && u.password === pass
+    );
+    if (!user) return showToast('Tài khoản hoặc mật khẩu sai!', 'error');
+    if (user.status !== 'active') return showToast('Tài khoản đã bị khóa!', 'error');
+
+    state.currentUser = user;
+    state.isAdmin = user.role === 'admin' || user.role === 'super_admin';
+    addActivity('Đăng nhập hệ thống', user.username);
+
+    showToast(`👋 Xin chào ${user.username}! Đăng nhập thành công.`);
+    closeModal('login');
+    updateAuthUI();
+    renderContents();
+    updateAdminStats();
+}
+
+// === CẬP NHẬT GIAO DIỆN ===
+function updateAuthUI() {
+    const authRow = document.getElementById('authRow');
+    const adminBtn = document.getElementById('adminBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    if (state.currentUser) {
+        authRow.innerHTML = `
+            <span style="color:var(--success); font-weight:600;">✅ ${state.currentUser.username}</span>
+            <button class="btn" style="background:var(--bg-light); color:var(--text);" onclick="logout()">🚪 Đăng xuất</button>
+        `;
+        uploadBtn.classList.remove('hidden');
+        if (state.isAdmin) adminBtn.classList.remove('hidden');
+    } else {
+        authRow.innerHTML = `
+            <button class="btn btn-outline" onclick="openModal('register')">➕ Đăng Ký</button>
+            <button class="btn btn-solid" onclick="openModal('login')">➤ Đăng nhập</button>
+        `;
+        uploadBtn.classList.add('hidden');
+        adminBtn.classList.add('hidden');
+        closeAdminPanel();
+    }
+}
+
+function logout() {
+    addActivity('Đăng xuất', state.currentUser?.username);
+    state.currentUser = null;
+    state.isAdmin = false;
+    updateAuthUI();
+    showToast('Đã đăng xuất. Tạm biệt!');
+}
+
+// === UPLOAD NỘI DUNG ===
+function handleUpload() {
+    if (!state.currentUser) return showToast('⚠️ Vui lòng đăng nhập trước!', 'warning');
+
+    const file = document.getElementById('file-input').files[0];
+    const title = document.getElementById('upload-title').value.trim();
+    const category = document.getElementById('upload-category').value;
+
+    if (!file) return showToast('Vui lòng chọn tệp!', 'warning');
+    if (!title) return showToast('Vui lòng nhập tiêu đề!', 'warning');
+    if (!category) return showToast('Vui lòng chọn danh mục!', 'warning');
+
+    const newContent = {
+        id: Date.now(),
+        user: state.currentUser.username,
+        title,
+        emoji: '🆕',
+        likes: 0,
+        comments: 0,
+        status: state.isAdmin ? 'approved' : 'pending'
+    };
+    state.contents.unshift(newContent);
+    addActivity(`Đăng bài: ${title}`, state.currentUser.username);
+    renderContents();
+    updateAdminStats();
+
+    showToast(state.isAdmin ? '✅ Đã đăng thành công!' : '✅ Đã gửi! Nội dung chờ duyệt.');
+    closeModal('upload');
+    document.getElementById('file-input').value = '';
+    document.getElementById('upload-title').value = '';
+    document.getElementById('upload-category').value = '';
+}
+
+// === HIỂN THỊ NỘI DUNG ===
+function renderContents(list = state.contents) {
+    const grid = document.getElementById('contentGrid');
+    const visible = list.filter(item =>
+        item.status === 'approved' ||
+        (state.currentUser && item.user === state.currentUser.username) ||
+        state.isAdmin
+    );
+    grid.innerHTML = visible.map(item => `
+        <div class="card">
+            <div class="card-img">${item.emoji}</div>
+            <div class="card-body">
+                <div class="card-user">${item.user}</div>
+                <h3 class="card-title">${item.title}</h3>
+                ${item.status === 'pending' ? '<span class="badge badge-pending">⏳ Chờ duyệt</span>' : ''}
+                <div class="card-actions">
+                    <button>❤️ ${item.likes}</button>
+                    <button>💬 ${item.comments}</button>
+                    <button class="btn-report" onclick="openModal('report')">🚨 Báo cáo</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// === TÌM KIẾM ===
+function searchContent() {
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!keyword) return renderContents();
+    const filtered = state.contents.filter(item =>
+        item.title.toLowerCase().includes(keyword) ||
+        item.user.toLowerCase().includes(keyword)
+    );
+    renderContents(filtered);
+    showToast(`🔍 Tìm thấy ${filtered.length} kết quả!`, 'success');
+}
+document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchContent();
+});
+
+// === BÁO CÁO ===
+function handleReport() {
+    if (!state.currentUser) return showToast('⚠️ Vui lòng đăng nhập!', 'warning');
+    const reason = document.getElementById('report-reason').value;
+    const note = document.getElementById('report-note').value.trim();
+    if (!reason) return showToast('Vui lòng chọn lý do báo cáo!', 'warning');
+
+    state.reports.push({
+        id: Date.now(),
+        reporter: state.currentUser.username,
+        reason, note, status: 'new'
+    });
+    addActivity('Gửi báo cáo vi phạm', state.currentUser.username);
+    updateAdminStats();
+    showToast('✅ Cảm ơn! Báo cáo đã được gửi.');
+    closeModal('report');
+    document.getElementById('report-reason').value = '';
+    document.getElementById('report-note').value = '';
+}
+
+// === QUẢN TRỊ - ADMIN PANEL ===
+function toggleAdminPanel() {
+    if (!state.isAdmin) return showToast('Bạn không có quyền truy cập!', 'error');
+    state.showAdmin = !state.showAdmin;
+    document.getElementById('adminPanel').classList.toggle('active', state.showAdmin);
+    document.getElementById('mainContent').classList.toggle('hidden', state.showAdmin);
+    if (state.showAdmin) {
+        updateAdminStats();
+        renderAdminContents();
+        renderAdminUsers();
+        renderAdminReports();
+    }
+}
+function closeAdminPanel() {
+    state.showAdmin = false;
+    document.getElementById('adminPanel').classList.remove('active');
+    document.getElementById('mainContent').classList.remove('hidden');
+}
+
+// Tab chuyển
+document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+    });
+});
+
+// Thống kê
+function updateAdminStats() {
+    document.getElementById('statUsers').textContent = state.users.length;
+    document.getElementById('statContents').textContent = state.contents.length;
+    document.getElementById('statPending').textContent = state.contents.filter(c => c.status === 'pending').length;
+    document.getElementById('statReports').textContent = state.reports.filter(r => r.status === 'new').length;
+    renderActivities();
+}
+
+function addActivity(action, user) {
+    state.activities.unshift({
+        time: new Date().toLocaleString('vi-VN'),
+        action, user
+    });
+    if (state.activities.length > 20) state.activities.pop();
+}
+
+function renderActivities() {
+    const tbody = document.querySelector('#recentTable tbody');
+    tbody.innerHTML = state.activities.map(a => `
+        <tr><td>${a.time}</td><td>${a.action}</td><td>${a.user}</td></tr>
+    `).join('');
+}
+
+// Quản lý nội dung
+function renderAdminContents() {
+    const tbody = document.querySelector('#adminContentsTable tbody');
+    tbody.innerHTML = state.contents.map(item => `
+        <tr>
+            <td>${item.id}</td>
+            <td>${item.title}</td>
+            <td>${item.user}</td>
+            <td><span class="badge badge-${item.status === 'approved' ? 'approved' : 'pending'}">${item.status === 'approved' ? 'Đã duyệt' : 'Chờ duyệt'}</span></td>
+            <td>
+                ${item.status === 'pending' ? `<button class="btn btn-sm btn-solid" onclick="approveContent(${item.id})">✅ Duyệt</button>` : ''}
+                <button class="btn btn-sm" style="background:var(--danger);color:white;" onclick="deleteContent(${item.id})">🗑️ Xóa</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function approveContent(id) {
+    const item = state.contents.find(c => c.id === id);
+    if (item) {
+        item.status = 'approved';
+        addActivity(`Duyệt bài: ${item.title}`, state.currentUser.username);
+        renderAdminContents();
+        renderContents();
+        updateAdminStats();
+        showToast('✅ Đã duyệt bài đăng!');
+    }
+}
+
+function deleteContent(id) {
+    const idx = state.contents.findIndex(c => c.id === id);
+    if (idx > -1) {
+        const item = state.contents[idx];
+        state.contents.splice(idx, 1);
+        addActivity(`Xóa bài: ${item.title}`, state.currentUser.username);
+        renderAdminContents();
+        renderContents();
+        updateAdminStats();
+        showToast('🗑️ Đã xóa bài đăng!');
+    }
+}
+
+// Quản lý người dùng
+function renderAdminUsers() {
+    const tbody = document.querySelector('#adminUsersTable tbody');
+    tbody.innerHTML = state.users.map(u => `
+        <tr>
+            <td>${u.username}</td>
+            <td>${u.email}</td>
+            <td>${u.role === 'super_admin' ? '<span class="badge badge-admin">Super Admin</span>' : u.role === 'admin' ? '<span class="badge badge-admin">Admin</span>' : 'Thành viên'}</td>
+            <td>${u.status === 'active' ? '✅ Hoạt động' : '<span class="badge badge-banned">🚫 Đã khóa</span>'}</td>
+            <td>
+                ${u.role !== 'super_admin' ? `
+                    <button class="btn btn-sm ${u.status === 'active' ? 'btn-outline' : 'btn-solid'}" onclick="toggleUserStatus('${u.username}')">
+                        ${u.status === 'active' ? '🚫 Khóa' : '✅ Mở'}
+                    </button>
+                    <button class="btn btn-sm btn-admin" onclick="promoteUser('${u.username}')">👑 Làm Admin</button>
+                ` : '<em>Không thể sửa</em>'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+function toggleUserStatus(username) {
+    const user = state.users.find(u => u.username === username);
+    if (user && user.role !== 'super_admin') {
+        user.status = user.status === 'active' ? 'banned' : 'active';
+        addActivity(`${user.status === 'active' ? 'Mở khóa' : 'Khóa'} tài khoản: ${username}`, state.currentUser.username);
+        renderAdminUsers();
+        updateAdminStats();
+        showToast(`✅ Đã ${user.status === 'active' ? 'mở khóa' : 'khóa'} tài khoản!`);
+    }
+}
+
+function promoteUser(username) {
+    const user = state.users.find(u => u.username === username);
+    if (user) {
+        user.role = 'admin';
+        addActivity(`Thăng cấp Admin: ${username}`, state.currentUser.username);
+        renderAdminUsers();
+        updateAdminStats();
+        showToast('👑 Đã thêm quyền Admin!');
+    }
+}
+
+// Quản lý báo cáo
+function renderAdminReports() {
+    const tbody = document.querySelector('#adminReportsTable tbody');
+    tbody.innerHTML = state.reports.map(r => `
+        <tr>
+            <td>${r.reporter}</td>
+            <td>${r.reason}</td>
+            <td>${r.note || '—'}</td>
+            <td>${r.status === 'new' ? '<span class="badge badge-pending">Mới</span>' : '✅ Đã xử lý'}</td>
+            <td>
+                ${r.status === 'new' ? `<button class="btn btn-sm btn-solid" onclick="resolveReport(${r.id})">✅ Đã xử lý</button>` : ''}
+            </td>
+        </tr>
+    `).join('');
+}
+
+function resolveReport(id) {
+    const report = state.reports.find(r => r.id === id);
+    if (report) {
+        report.status = 'resolved';
+        addActivity('Xử lý báo cáo vi phạm', state.currentUser.username);
+        renderAdminReports();
+        updateAdminStats();
+        showToast('✅ Đã đánh dấu xử lý xong!');
+    }
+}
+
+// Cài đặt
+function saveSettings() {
+    showToast('✅ Đã lưu cài đặt hệ thống!');
+}
+
+// === KHỞI TẠO ===
+document.addEventListener('DOMContentLoaded', () => {
+    renderContents();
+});
+</script>
+
+</body>
+</html>
